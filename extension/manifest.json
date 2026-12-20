@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Any Video Download Button",
+  "version": "1.0",
+  "description": "IDM-style download button on YouTube and other video sites. Sends the video to Any Video Download app.",
+  "permissions": ["activeTab"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": { "default_title": "Download this video" }
+}
