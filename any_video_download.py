@@ -16,6 +16,7 @@ Use it only for content you have the right to download.
 import json
 import os
 import re
+import sys
 import threading
 import time
 import tkinter as tk
@@ -471,5 +472,28 @@ class App(tk.Tk):
         self.destroy()
 
 
+def register_protocol():
+    """Register anyvideodownload:// so the browser extension button opens this app."""
+    try:
+        import winreg
+        exe = sys.executable
+        key = winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Classes\anyvideodownload")
+        winreg.SetValueEx(key, "", 0, winreg.REG_SZ, "URL:Any Video Download")
+        winreg.SetValueEx(key, "URL Protocol", 0, winreg.REG_SZ, "")
+        cmd = winreg.CreateKey(key, r"shell\open\command")
+        winreg.SetValueEx(cmd, "", 0, winreg.REG_SZ, f'"{exe}" "%1"')
+    except Exception:
+        pass
+
+
 if __name__ == "__main__":
-    App().mainloop()
+    register_protocol()
+    app = App()
+    for arg in sys.argv[1:]:
+        url = arg
+        if url.startswith("anyvideodownload://"):
+            from urllib.parse import unquote
+            url = unquote(url[len("anyvideodownload://"):])
+        if url.startswith("http"):
+            app.after(800, lambda u=url: app.add_url(u))
+    app.mainloop()
